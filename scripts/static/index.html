@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chimera Council — Bio-Inspired Multi-Model Engine</title>
+    <meta name="description" content="A 5-phase bio-inspired LLM council that layers cortical specialization, split-brain deliberation, dream-state creativity, evolutionary breeding, and immune maturation.">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a1f35;
+            --bg-card-hover: #222847;
+            --border: #2a3155;
+            --border-glow: #4f5fff44;
+            --text-primary: #e8eaf0;
+            --text-secondary: #8b92a8;
+            --text-muted: #5a6178;
+            --accent-1: #6c5ce7;     /* Primary purple */
+            --accent-2: #00cec9;     /* Teal */
+            --accent-3: #fd79a8;     /* Pink */
+            --accent-4: #fdcb6e;     /* Gold */
+            --accent-5: #55efc4;     /* Mint */
+            --accent-6: #74b9ff;     /* Blue */
+            --gradient-1: linear-gradient(135deg, #6c5ce7, #a855f7);
+            --gradient-2: linear-gradient(135deg, #00cec9, #55efc4);
+            --gradient-3: linear-gradient(135deg, #fd79a8, #fab1a0);
+            --gradient-4: linear-gradient(135deg, #fdcb6e, #ffeaa7);
+            --shadow-glow: 0 0 30px rgba(108, 92, 231, 0.15);
+            --radius: 12px;
+            --radius-lg: 16px;
+            --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated background gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+                        radial-gradient(ellipse at 80% 20%, rgba(0, 206, 201, 0.06) 0%, transparent 50%),
+                        radial-gradient(ellipse at 50% 80%, rgba(253, 121, 168, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #6c5ce7, #a855f7, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 6px;
+        }
+
+        /* Input Area */
+        .input-area {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .prompt-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .prompt-row textarea {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-family: var(--font);
+            font-size: 0.95rem;
+            padding: 12px 16px;
+            resize: vertical;
+            min-height: 52px;
+            max-height: 200px;
+            transition: border-color 0.2s;
+        }
+
+        .prompt-row textarea:focus {
+            outline: none;
+            border-color: var(--accent-1);
+        }
+
+        .prompt-row textarea::placeholder { color: var(--text-muted); }
+
+        /* Mode selector */
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-top: 14px;
+            flex-wrap: wrap;
+        }
+
+        .mode-pills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .mode-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .mode-pill:hover { border-color: var(--accent-1); color: var(--text-primary); }
+
+        .mode-pill.active {
+            background: var(--gradient-1);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 2px 12px rgba(108, 92, 231, 0.3);
+        }
+
+        /* Run button */
+        .run-btn {
+            padding: 10px 28px;
+            border-radius: var(--radius);
+            border: none;
+            background: var(--gradient-1);
+            color: white;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-left: auto;
+            white-space: nowrap;
+        }
+
+        .run-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(108, 92, 231, 0.4); }
+        .run-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        /* Phase Progress */
+        .phases-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .phase-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .phase-card.active { border-color: var(--accent-1); box-shadow: 0 0 20px rgba(108, 92, 231, 0.1); }
+        .phase-card.complete { border-color: var(--accent-5); }
+        .phase-card.skipped { opacity: 0.4; }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .phase-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .phase-card:nth-child(1) .phase-icon { background: linear-gradient(135deg, #6c5ce722, #6c5ce744); }
+        .phase-card:nth-child(2) .phase-icon { background: linear-gradient(135deg, #fd79a822, #fd79a844); }
+        .phase-card:nth-child(3) .phase-icon { background: linear-gradient(135deg, #74b9ff22, #74b9ff44); }
+        .phase-card:nth-child(4) .phase-icon { background: linear-gradient(135deg, #55efc422, #55efc444); }
+        .phase-card:nth-child(5) .phase-icon { background: linear-gradient(135deg, #fdcb6e22, #fdcb6e44); }
+
+        .phase-info { flex: 1; }
+        .phase-title { font-weight: 600; font-size: 0.95rem; }
+        .phase-subtitle { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+
+        .phase-status {
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 12px;
+            white-space: nowrap;
+        }
+
+        .phase-status.waiting { background: var(--bg-secondary); color: var(--text-muted); }
+        .phase-status.running { background: #6c5ce722; color: var(--accent-1); animation: pulse 1.5s infinite; }
+        .phase-status.complete { background: #55efc422; color: var(--accent-5); }
+        .phase-status.skipped { background: var(--bg-secondary); color: var(--text-muted); }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+        .phase-body {
+            padding: 0 18px 16px;
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .phase-card.expanded .phase-body { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .phase-duration {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Brain region cards */
+        .brain-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .brain-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+        }
+
+        .brain-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+
+        .brain-card-content {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        /* Hemisphere cards */
+        .hemispheres {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .hemisphere-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 14px;
+        }
+
+        .hemisphere-card.left { border-left: 3px solid var(--accent-6); }
+        .hemisphere-card.right { border-left: 3px solid var(--accent-3); }
+
+        .hemisphere-title {
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 8px;
+        }
+
+        .hemisphere-content {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .reconciliation-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--accent-4);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-top: 12px;
+        }
+
+        .reconciliation-card .hemisphere-title { color: var(--accent-4); }
+
+        /* Evolution tree */
+        .evolution-tree {
+            margin-top: 12px;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .evo-gen { margin-bottom: 8px; }
+        .evo-gen-label { color: var(--accent-5); font-weight: 600; }
+        .evo-winner { color: var(--accent-4); font-weight: 600; }
+
+        /* Final Answer */
+        .final-answer-card {
+            background: var(--bg-card);
+            border: 2px solid var(--accent-1);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-top: 24px;
+            box-shadow: 0 0 40px rgba(108, 92, 231, 0.15);
+            display: none;
+        }
+
+        .final-answer-card.visible { display: block; animation: fadeIn 0.5s; }
+
+        .final-answer-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .final-answer-header h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .final-answer-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .final-answer-meta span {
+            padding: 3px 8px;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+        }
+
+        .final-answer-content {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .final-answer-content h1, .final-answer-content h2,
+        .final-answer-content h3, .final-answer-content h4 {
+            margin-top: 16px;
+            margin-bottom: 8px;
+        }
+
+        .final-answer-content h1 { font-size: 1.3rem; }
+        .final-answer-content h2 { font-size: 1.15rem; color: var(--accent-2); }
+        .final-answer-content h3 { font-size: 1rem; color: var(--accent-6); }
+
+        .final-answer-content p { margin-bottom: 10px; }
+
+        .final-answer-content code {
+            background: var(--bg-secondary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.88em;
+        }
+
+        .final-answer-content pre {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 14px;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        .final-answer-content pre code {
+            background: none;
+            padding: 0;
+        }
+
+        .final-answer-content ul, .final-answer-content ol {
+            padding-left: 20px;
+            margin-bottom: 10px;
+        }
+
+        .final-answer-content li { margin-bottom: 4px; }
+
+        .final-answer-content strong { color: var(--accent-4); }
+
+        /* Keyboard shortcut hint */
+        .shortcut-hint {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+
+        kbd {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 1px 5px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.6rem; }
+            .prompt-row { flex-direction: column; }
+            .controls-row { flex-direction: column; align-items: stretch; }
+            .run-btn { margin-left: 0; }
+            .hemispheres { grid-template-columns: 1fr; }
+            .brain-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🧬 Chimera Council</h1>
+            <p>Bio-inspired multi-model cognitive pipeline</p>
+        </header>
+
+        <!-- Input -->
+        <div class="input-area">
+            <div class="prompt-row">
+                <textarea id="prompt-input" placeholder="Ask the Chimera Council anything..." rows="2"></textarea>
+            </div>
+            <div class="controls-row">
+                <div class="mode-pills" id="mode-pills">
+                    <div class="mode-pill" data-mode="quick">⚡ Quick</div>
+                    <div class="mode-pill" data-mode="think">🧠 Think</div>
+                    <div class="mode-pill" data-mode="dream">🌙 Dream</div>
+                    <div class="mode-pill" data-mode="evolve">🧬 Evolve</div>
+                    <div class="mode-pill active" data-mode="full">💀 Full Chimera</div>
+                </div>
+                <button class="run-btn" id="run-btn">Convene Council</button>
+            </div>
+            <div class="shortcut-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</div>
+        </div>
+
+        <!-- Phase Progress -->
+        <div class="phases-container" id="phases-container">
+            <div class="phase-card" id="phase-cortical" data-phase="cortical">
+                <div class="phase-header">
+                    <div class="phase-icon">🧠</div>
+                    <div class="phase-info">
+                        <div class="phase-title">Phase 1 — Cortical Processing</div>
+                        <div class="phase-subtitle">6 brain regions process the prompt through specialised lenses</div>
+                    </div>
+                    <span class="phase-status waiting">Waiting</span>
+                    <span class="phase-duration" id="dur-cortical"></span>
+                </div>
+                <div class="phase-body" id="body-cortical">
+                    <div class="brain-grid" id="brain-grid"></div>
+                </div>
+            </div>
+
+            <div class="phase-card" id="phase-split_brain" data-phase="split_brain">
+                <div class="phase-header">
+                    <div class="phase-icon">💥</div>
+                    <div class="phase-info">
+                        <div class="phase-title">Phase 2 — Split-Brain Deliberation</div>
+                        <div class="phase-subtitle">Two isolated hemispheres deliberate, then reconcile disagreements</div>
+                    </div>
+                    <span class="phase-status waiting">Waiting</span>
+                    <span class="phase-duration" id="dur-split_brain"></span>
+                </div>
+                <div class="phase-body" id="body-split_brain">
+                    <div class="hemispheres" id="hemispheres"></div>
+                    <div id="reconciliation-area"></div>
+                </div>
+            </div>
+
+            <div class="phase-card" id="phase-dreaming" data-phase="dreaming">
+                <div class="phase-header">
+                    <div class="phase-icon">🌙</div>
+                    <div class="phase-info">
+                        <div class="phase-title">Phase 3 — Dreaming</div>
+                        <div class="phase-subtitle">High-temperature free association filtered through hypnagogia</div>
+                    </div>
+                    <span class="phase-status waiting">Waiting</span>
+                    <span class="phase-duration" id="dur-dreaming"></span>
+                </div>
+                <div class="phase-body" id="body-dreaming">
+                    <div id="dream-content"></div>
+                </div>
+            </div>
+
+            <div class="phase-card" id="phase-evolution" data-phase="evolution">
+                <div class="phase-header">
+                    <div class="phase-icon">🧬</div>
+                    <div class="phase-info">
+                        <div class="phase-title">Phase 4 — Evolutionary Breeding</div>
+                        <div class="phase-subtitle">Responses mate, mutate, and evolve through natural selection</div>
+                    </div>
+                    <span class="phase-status waiting">Waiting</span>
+                    <span class="phase-duration" id="dur-evolution"></span>
+                </div>
+                <div class="phase-body" id="body-evolution">
+                    <div class="evolution-tree" id="evolution-tree"></div>
+                </div>
+            </div>
+
+            <div class="phase-card" id="phase-immune" data-phase="immune">
+                <div class="phase-header">
+                    <div class="phase-icon">🦠</div>
+                    <div class="phase-info">
+                        <div class="phase-title">Phase 5 — Immune Maturation</div>
+                        <div class="phase-subtitle">Micro-polishing the winner and storing a memory pattern</div>
+                    </div>
+                    <span class="phase-status waiting">Waiting</span>
+                    <span class="phase-duration" id="dur-immune"></span>
+                </div>
+                <div class="phase-body" id="body-immune">
+                    <div id="immune-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Answer -->
+        <div class="final-answer-card" id="final-answer">
+            <div class="final-answer-header">
+                <h2>🧬 Chimera Answer</h2>
+            </div>
+            <div class="final-answer-meta" id="final-meta"></div>
+            <div class="final-answer-content" id="final-content"></div>
+        </div>
+    </div>
+
+    <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
